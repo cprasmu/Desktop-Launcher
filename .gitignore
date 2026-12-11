@@ -1,15 +1,25 @@
 # Python virtual environment (created by run.command on first run)
 .venv/
 
+# Mac app build output (build_app.sh)
+build/
+dist/
+
 # Python bytecode
 __pycache__/
 *.py[cod]
 
 # Per-machine calibration written by "run.command calibrate".
 # The right fire time depends on the individual launcher and its batteries.
-settings.json
+/settings.json
+
+# Claude Code MCP registration; written by "run.command setup" with this
+# machine's full paths
+.mcp.json
 
 # Editor / OS clutter; keep the shared VS Code launch configurations
 .vscode/*
 !.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
 .DS_Store

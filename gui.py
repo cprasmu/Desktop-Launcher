@@ -964,7 +964,7 @@ api("/api/state");
 """
 
 
-def main():
+def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="Graphical missile launcher control panel")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
@@ -977,22 +977,34 @@ def main():
     ap.add_argument("--pid", type=L.hexint)
     ap.add_argument("--backend", choices=["auto", "libusb", "hid"], default="auto")
     ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
+    return ap.parse_args(argv)
 
+
+def start_server(args):
+    """Open the launcher and bind the panel's web server on the first free
+    port from args.port. Returns (controller, server, url), or None if no
+    port is free. The caller runs server.serve_forever()."""
     ctl = Controller(args)
     server_ref = [None]
-    server = None
     for port in range(args.port, args.port + 20):
         try:
             server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(ctl, server_ref))
             break
         except OSError:
             continue
-    if server is None:
+    else:
+        return None
+    server_ref[0] = server
+    return ctl, server, "http://127.0.0.1:%d/" % server.server_address[1]
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    started = start_server(args)
+    if started is None:
         print("Couldn't find a free port.")
         return 1
-    server_ref[0] = server
-    url = "http://127.0.0.1:%d/" % server.server_address[1]
+    ctl, server, url = started
 
     s = ctl.state()
     print("Launcher: %s" % (("%s (%s)" % (s["model"], s["ids"])) if s["connected"] else s["error"]))

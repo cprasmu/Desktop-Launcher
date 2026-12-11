@@ -1,0 +1,5 @@
+# Extra packages needed only to build "Missile Launcher.app" (build_app.sh)
+-r ../requirements.txt
+pyinstaller>=6.10
+pyobjc-framework-Cocoa>=10   # menu bar item
+opencv-python-headless>=4.8  # camera_snapshot for Claude, bundled into the app
