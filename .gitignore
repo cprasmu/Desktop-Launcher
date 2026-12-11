@@ -1,0 +1,15 @@
+# Python virtual environment (created by run.command on first run)
+.venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Per-machine calibration written by "run.command calibrate".
+# The right fire time depends on the individual launcher and its batteries.
+settings.json
+
+# Editor / OS clutter; keep the shared VS Code launch configurations
+.vscode/*
+!.vscode/launch.json
+.DS_Store
