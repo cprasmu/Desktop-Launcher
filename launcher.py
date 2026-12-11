@@ -33,7 +33,27 @@ libusb access is refused there because that driver owns the device.
 import argparse
 import os
 import sys
+import threading
 import time
+
+
+def _bind_hid_to_main_thread():
+    """On macOS, hidapi attaches its IOHIDManager to the run loop of the
+    thread that first uses it. If that thread later exits (a web request
+    thread, or a worker thread in the MCP server), the next open or
+    enumerate crashes the whole process with SIGTRAP inside
+    CFRunLoopAddSource. Starting hidapi here, on the main thread, which lives
+    as long as the program, avoids that."""
+    if sys.platform != "darwin" or threading.current_thread() is not threading.main_thread():
+        return
+    try:
+        import hid
+        hid.enumerate(0xFFFF, 0xFFFF)  # matches nothing; just initialises hidapi
+    except Exception:
+        pass
+
+
+_bind_hid_to_main_thread()
 
 # --------------------------------------------------------------------------
 # Protocols
@@ -117,7 +137,12 @@ BY_NAME = {cls.name: cls for cls in KNOWN.values()}
 # Saved settings (written by "calibrate")
 # --------------------------------------------------------------------------
 
-SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
+if getattr(sys, "frozen", False):
+    # Inside the Mac app the code folder is read-only: keep settings per user.
+    SETTINGS_DIR = os.path.expanduser("~/Library/Application Support/Missile Launcher")
+else:
+    SETTINGS_DIR = os.path.dirname(os.path.abspath(__file__))
+SETTINGS_FILE = os.path.join(SETTINGS_DIR, "settings.json")
 
 
 def load_settings():
@@ -133,6 +158,7 @@ def save_settings(**kw):
     import json
     s = load_settings()
     s.update(kw)
+    os.makedirs(SETTINGS_DIR, exist_ok=True)
     with open(SETTINGS_FILE, "w") as f:
         json.dump(s, f, indent=2)
 

@@ -9,40 +9,84 @@
             "python": "${workspaceFolder}/.venv/bin/python",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
-            "justMyCode": true
+            "justMyCode": true,
+            "preLaunchTask": "Setup",
+            "presentation": {
+                "group": "1 panel",
+                "order": 1
+            }
         },
         {
             "name": "Control panel (dry run, no launcher needed)",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/gui.py",
-            "args": ["--dry-run"],
+            "args": [
+                "--dry-run"
+            ],
             "python": "${workspaceFolder}/.venv/bin/python",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
-            "justMyCode": true
+            "justMyCode": true,
+            "preLaunchTask": "Setup",
+            "presentation": {
+                "group": "1 panel",
+                "order": 2
+            }
         },
         {
             "name": "Keyboard control (terminal UI)",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/launcher.py",
-            "args": ["ui"],
+            "args": [
+                "ui"
+            ],
             "python": "${workspaceFolder}/.venv/bin/python",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
-            "justMyCode": true
+            "justMyCode": true,
+            "preLaunchTask": "Setup",
+            "presentation": {
+                "group": "2 launcher",
+                "order": 1
+            }
+        },
+        {
+            "name": "Calibrate fire time",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/launcher.py",
+            "args": [
+                "calibrate"
+            ],
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "preLaunchTask": "Setup",
+            "presentation": {
+                "group": "2 launcher",
+                "order": 2
+            }
         },
         {
             "name": "List USB devices",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/launcher.py",
-            "args": ["list"],
+            "args": [
+                "list"
+            ],
             "python": "${workspaceFolder}/.venv/bin/python",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
-            "justMyCode": true
+            "justMyCode": true,
+            "preLaunchTask": "Setup",
+            "presentation": {
+                "group": "2 launcher",
+                "order": 3
+            }
         },
         {
             "name": "launcher.py (enter arguments)",
@@ -53,7 +97,45 @@
             "python": "${workspaceFolder}/.venv/bin/python",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
-            "justMyCode": true
+            "justMyCode": true,
+            "preLaunchTask": "Setup",
+            "presentation": {
+                "group": "2 launcher",
+                "order": 4
+            }
+        },
+        {
+            "name": "Claude MCP: test (dry run)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/mcp_test.py",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "preLaunchTask": "Setup",
+            "presentation": {
+                "group": "3 claude",
+                "order": 1
+            }
+        },
+        {
+            "name": "Claude MCP: test with real launcher (moves, never fires)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/mcp_test.py",
+            "args": [
+                "--real"
+            ],
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "preLaunchTask": "Setup",
+            "presentation": {
+                "group": "3 claude",
+                "order": 2
+            }
         }
     ]
 }

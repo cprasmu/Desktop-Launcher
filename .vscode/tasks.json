@@ -1,0 +1,79 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Setup",
+            "detail": "Create .venv, install or update packages, register the MCP server with Claude Code",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "${workspaceFolder}/run.command",
+                "setup"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Build Mac app",
+            "detail": "Self-contained Missile Launcher.app in dist/",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "${workspaceFolder}/build_app.sh"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build Mac app and install to /Applications",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "${workspaceFolder}/build_app.sh",
+                "--install"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Install camera support (for Claude)",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "${workspaceFolder}/run.command",
+                "camera"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Test MCP server (dry run)",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "${workspaceFolder}/run.command",
+                "mcp-test"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Open control panel",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "${workspaceFolder}/run.command"
+            ],
+            "isBackground": true,
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}

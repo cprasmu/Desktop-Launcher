@@ -72,6 +72,9 @@ bash run.command fire [n]        # fire n darts (default 1)
 bash run.command stop
 bash run.command ui              # keyboard control inside the terminal
 bash run.command calibrate       # time one shot and save it
+bash run.command setup           # install/update packages, register with Claude Code
+bash run.command camera          # webcam support for Claude's camera_snapshot
+bash run.command mcp-test        # check the Claude (MCP) server, no launcher needed
 ```
 
 Options go before the command, and also work for the panel:
@@ -85,6 +88,63 @@ Options go before the command, and also work for the panel:
 | `--backend auto\|hid\|libusb` | How to reach the USB device (default `auto`) |
 | `--dry-run` | Print the USB packets instead of sending them; no launcher needed |
 | `--port N`, `--no-browser` | Panel only: server port, and don't open a browser |
+
+## Letting Claude control it (MCP)
+
+`mcp_server.py` is an [MCP](https://modelcontextprotocol.io) server, so Claude
+can aim and fire the launcher. Its tools: `launcher_status`, `move`
+(direction + seconds), `aim` (up to 4 moves, optionally then fire), `fire`
+(count), `stop`, `reload`, `flip_direction`, `reconnect`, `list_usb_devices`
+and `camera_snapshot`. Each tool returns once the motion or shot is over.
+
+- **Claude Code**: run `bash run.command setup` once. It writes `.mcp.json`
+  with this folder's paths (run it again if you move the folder). Start
+  Claude Code here and approve the `missile-launcher` server when asked.
+- **Claude Desktop**: `setup` also prints the entry to add under `mcpServers` in
+  `~/Library/Application Support/Claude/claude_desktop_config.json` and
+  restart the app.
+
+`bash run.command mcp-test` starts the server the way Claude does and calls
+each tool in dry-run mode; `.venv/bin/python mcp_test.py --real` checks the
+real launcher with two small moves (it never fires). Add `"--dry-run"` to
+`args` in `.mcp.json` to let Claude play without a launcher.
+
+macOS lets one program at a time open the launcher. If the control panel is
+running, the MCP server sends its commands through the panel, so you can
+watch them there. Otherwise it opens the launcher itself and lets go after
+8 idle seconds; if the panel then says it can't find the launcher, wait a
+moment and press Reconnect.
+
+`camera_snapshot` lets Claude see through the webcam. It needs
+`bash run.command camera`, and camera access for the
+app Claude runs in (System Settings › Privacy & Security › Camera). Use
+`--camera N` in `args` if the launcher's webcam isn't camera 0.
+
+## Mac app
+
+`bash build_app.sh` builds **Missile Launcher.app** in `dist/` (about 120 MB):
+Python and every package are inside, so it runs without this folder,
+`.venv/` or Xcode tools. `bash build_app.sh --install` also copies it to
+/Applications. In VS Code: Terminal › Run Task › Build Mac app.
+
+- Opening it puts a target icon in the menu bar and opens the control panel
+  in your browser. There's no Dock icon; open the app again, or choose Open
+  Control Panel from the menu, to bring the panel back.
+- The menu shows the launcher and darts left, and has Reconnect Launcher,
+  Calibrate Fire Time… (opens Terminal), Copy Claude MCP Config and Quit. The
+  panel's Quit button also quits the app.
+- The app keeps its fire time in `~/Library/Application Support/Missile
+  Launcher/settings.json`. The first build copies this folder's calibration
+  there.
+- For Claude, the app's own executable is the MCP server: command
+  `/Applications/Missile Launcher.app/Contents/MacOS/Missile Launcher`, args
+  `["--mcp"]`. Copy Claude MCP Config puts that on the clipboard. Webcam
+  support is bundled. While the app runs, Claude's commands go through it.
+- The same executable also takes the command-line commands, e.g.
+  `".../Missile Launcher" list` or `... calibrate`.
+- `python3 mcp_test.py --app` checks the built app's MCP server.
+- The app is signed only for this Mac. On another Mac, right-click it and
+  choose Open the first time.
 
 ## Calibrating the fire time
 
@@ -124,6 +184,12 @@ slower. Rechargeable cells (1.2 V) are about 20% slower than alkaline
 | `run.command` | Sets up `.venv/` on first run, then starts the panel or a command-line action |
 | `gui.py` | Local web server and the control panel page, including the camera tracking (JavaScript) |
 | `launcher.py` | USB protocols, transports (HID, libusb, dry run), the command-line tool and calibration |
+| `mcp_server.py` | MCP server so Claude can control the launcher |
+| `mcp_test.py` | Smoke test for the MCP server |
+| `.mcp.json` | Registers the MCP server with Claude Code; written by `setup`, not committed |
+| `.vscode/` | Run configurations, setup tasks and the Python interpreter for VS Code |
+| `app.py` | Entry point of the Mac app: menu bar item, MCP and command-line modes |
+| `build_app.sh`, `packaging/` | Build the Mac app (PyInstaller spec, icon, build-only packages) |
 | `requirements.txt` | Python packages |
 | `.vscode/launch.json` | VS Code run/debug configurations (needs the Python extension) |
 | `settings.json` | Calibrated fire time; created by `calibrate`, not committed |
@@ -132,9 +198,13 @@ slower. Rechargeable cells (1.2 V) are about 20% slower than alkaline
 
 - `bash run.command --dry-run` runs the panel with no launcher; the USB
   packets are printed in the terminal.
-- In VS Code, open Run and Debug (⇧⌘D): there are configurations for the
-  panel, a dry run, the terminal UI, listing devices, and `launcher.py` with
-  arguments you type in.
+- In VS Code, open Run and Debug (⇧⌘D) and press F5. There are
+  configurations for the panel (real or dry run), the terminal UI,
+  calibration, listing devices, `launcher.py` with arguments you type in, and
+  the MCP server test (dry run or real launcher). Each one runs the Setup
+  task first, so a fresh copy installs its packages on the first run.
+- Terminal › Run Task has Setup, Install camera support, Test MCP server
+  and Open control panel. ⇧⌘B opens the panel.
 - The panel only listens on `127.0.0.1` and rejects requests from other
   sites.
 
